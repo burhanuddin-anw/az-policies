@@ -117,9 +117,7 @@ resource "azurerm_policy_definition" "required_tags" {
   parameters = jsonencode({
     requiredTags = {
       type = "Array"
-      defaultValue = [
-        "Environment"
-      ]
+      defaultValue = var.required_tags
       metadata = {
         displayName = "Required tags"
         description = "The list of required tags for resources"
