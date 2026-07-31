@@ -13,7 +13,7 @@ provider "azurerm" {
 
 # Get current management group
 data "azurerm_management_group" "rm1" {
-  name = "RM1"
+  name = var.management_group_name
 }
 
 # Call the policy definitions module
@@ -72,7 +72,7 @@ resource "azurerm_management_group_policy_set_definition" "rm1_governance_initia
         displayName = "Allowed locations"
         description = "The list of locations that resources can be deployed to"
       }
-      value = ["uaenorth"]
+      value = var.allowed_locations
     }
     
     allowedResourceTypes = {
@@ -81,26 +81,7 @@ resource "azurerm_management_group_policy_set_definition" "rm1_governance_initia
         displayName = "Allowed resource types"
         description = "The list of resource types that can be deployed"
       }
-      value = [
-        "Microsoft.Storage/storageAccounts",
-        "Microsoft.Network/virtualNetworks",
-        "Microsoft.Network/networkSecurityGroups",
-        "Microsoft.Compute/virtualMachines",
-        "Microsoft.ContainerService/managedClusters",
-        "Microsoft.Sql/servers",
-        "Microsoft.Sql/servers/databases",
-        "Microsoft.KeyVault/vaults",
-        "Microsoft.ApplicationInsights/components",
-        "Microsoft.Insights/components",
-        "Microsoft.OperationalInsights/workspaces",
-        "Microsoft.Web/serverFarms",
-        "Microsoft.Web/sites",
-        "Microsoft.Network/publicIPAddresses",
-        "Microsoft.Network/loadBalancers",
-        "Microsoft.Network/applicationGateways",
-        "Microsoft.Compute/availabilitySets",
-        "Microsoft.Compute/disks"
-      ]
+      value = var.allowed_resource_types
     }
     
     requiredTags = {
@@ -109,7 +90,7 @@ resource "azurerm_management_group_policy_set_definition" "rm1_governance_initia
         displayName = "Required tags"
         description = "The list of required tags for resources"
       }
-      value = ["Environment", "Owner", "CostCenter", "Project"]
+      value = var.required_tags
     }
   })
 }
@@ -121,7 +102,7 @@ resource "azurerm_management_group_policy_assignment" "rm1_governance_assignment
   description          = "Assign RM1 governance initiative to all subscriptions under RM1 Management Group"
   management_group_id  = data.azurerm_management_group.rm1.id
   policy_definition_id = azurerm_management_group_policy_set_definition.rm1_governance_initiative.id
-  location             = "uaenorth"
+  location             = var.allowed_locations[0]
   
   identity {
     type = "SystemAssigned"
@@ -134,7 +115,7 @@ resource "azurerm_management_group_policy_assignment" "rm1_governance_assignment
         displayName = "Allowed locations"
         description = "The list of locations that resources can be deployed to"
       }
-      value = ["uaenorth"]
+      value = var.allowed_locations
     }
     
     allowedResourceTypes = {
@@ -143,26 +124,7 @@ resource "azurerm_management_group_policy_assignment" "rm1_governance_assignment
         displayName = "Allowed resource types"
         description = "The list of resource types that can be deployed"
       }
-      value = [
-        "Microsoft.Storage/storageAccounts",
-        "Microsoft.Network/virtualNetworks",
-        "Microsoft.Network/networkSecurityGroups",
-        "Microsoft.Compute/virtualMachines",
-        "Microsoft.ContainerService/managedClusters",
-        "Microsoft.Sql/servers",
-        "Microsoft.Sql/servers/databases",
-        "Microsoft.KeyVault/vaults",
-        "Microsoft.ApplicationInsights/components",
-        "Microsoft.Insights/components",
-        "Microsoft.OperationalInsights/workspaces",
-        "Microsoft.Web/serverFarms",
-        "Microsoft.Web/sites",
-        "Microsoft.Network/publicIPAddresses",
-        "Microsoft.Network/loadBalancers",
-        "Microsoft.Network/applicationGateways",
-        "Microsoft.Compute/availabilitySets",
-        "Microsoft.Compute/disks"
-      ]
+      value = var.allowed_resource_types
     }
     
     requiredTags = {
@@ -171,7 +133,7 @@ resource "azurerm_management_group_policy_assignment" "rm1_governance_assignment
         displayName = "Required tags"
         description = "The list of required tags for resources"
       }
-      value = ["Environment", "Owner", "CostCenter", "Project"]
+      value = var.required_tags
     }
   })
 }
